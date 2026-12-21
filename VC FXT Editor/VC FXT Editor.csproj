@@ -51,8 +51,8 @@
   <ItemGroup>
     <Compile Include="Core\FxtDiagnostic.cs" />
     <Compile Include="Core\FxtEntry.cs" />
-    <Compile Include="Core\FxtParser.cs" />
-    <Compile Include="Core\FxtParseResault.cs" />
+    <Compile Include="Core\FxtReader.cs" />
+    <Compile Include="Core\FxtReadResult.cs" />
     <Compile Include="DiagnosticsForm.cs">
       <SubType>Form</SubType>
     </Compile>

@@ -1,9 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 using VC_FXT_Editor.Core;
 
@@ -16,7 +14,7 @@ namespace VC_FXT_Editor
             InitializeComponent();
         }
 
-        private List<FxtDiagnostic> diagnostics = new List<FxtDiagnostic>();
+        private List<FxtDiagnostic> currentDiagnostics = new List<FxtDiagnostic>();
         private void Form1_Load(object sender, EventArgs e)
         {
             DataGridViewTextBoxColumn fxtKey = new DataGridViewTextBoxColumn();
@@ -34,6 +32,8 @@ namespace VC_FXT_Editor
             fxtView.Columns.Add(fxtName);
 
             diagnosticsStatusText.Enabled = false;
+
+            SetStatus("Ready");
         }
 
         private void fxtView_CellValidating(object sender, DataGridViewCellValidatingEventArgs e)
@@ -45,7 +45,6 @@ namespace VC_FXT_Editor
                 if (fxtKey.Contains(" "))
                 {
                     fxtView.Rows[e.RowIndex].ErrorText = "Yanlış kullanım! (Örn: MY_TEXT)";
-                    toolStripStatusLabel1.Text = "Sorun: FXT anahtarlarında boşluk kullanılamaz.";
                     e.Cancel = true;
                     return;
                 }
@@ -56,8 +55,7 @@ namespace VC_FXT_Editor
         {
             fxtView.Rows[e.RowIndex].ErrorText = string.Empty;
 
-            toolStripStatusLabel1.Text = "Hazır";
-            toolStripStatusLabel1.ForeColor = SystemColors.ControlText;
+            SetStatus("Ready");
         }
 
         private void fxtView_CellClick(object sender, DataGridViewCellEventArgs e)
@@ -71,9 +69,9 @@ namespace VC_FXT_Editor
                 string fxtKey = row.Cells["FxtKey"].Value?.ToString() ?? "";
                 string fxtValue = row.Cells["FxtValue"].Value?.ToString() ?? "";
 
-                if (string.IsNullOrEmpty(fxtKey))
+                if (string.IsNullOrWhiteSpace(fxtKey))
                 {
-                    toolStripStatusLabel1.Text = "Uyarı: metni düzenlemek için önce FXT anahtarı girilmeli.";
+                    SetStatus("FXT key is required.");
 
                     fxtView.CurrentCell = row.Cells["FxtKey"];
                     fxtView.BeginEdit(true);
@@ -85,13 +83,9 @@ namespace VC_FXT_Editor
                 {
                     if(editor.ShowDialog() == DialogResult.OK)
                     {
-                        if (row.IsNewRow)
-                        {
-                            fxtView.NotifyCurrentCellDirty(true);
-                        }
-
                         row.Cells["FxtValue"].Value = editor.FxtValue;
-                        toolStripStatusLabel1.Text = $"'{fxtKey}' güncellendi.";
+
+                        SetStatus($"'{fxtKey}' updated.");
                     }
                 }
             }
@@ -101,14 +95,14 @@ namespace VC_FXT_Editor
         {
             if(openFileDialog1.ShowDialog() == DialogResult.OK)
             {
-                string FXT = File.ReadAllText(openFileDialog1.FileName, Encoding.ASCII);
+                string FXT = File.ReadAllText(openFileDialog1.FileName); // Encoding sorunu üzerine düşünmeli.
                 string fileName = openFileDialog1.SafeFileName;
-                FxtParser fxt = new FxtParser();
+                FxtReader fxt = new FxtReader();
 
-                FxtParseResult result = fxt.Parse(FXT);
+                FxtReadResult result = fxt.Read(FXT);
 
-                fxtView.Rows.Clear();
-                diagnostics.Clear();
+                ClearFxtView();
+                ClearDiagnostics();
 
                 foreach (FxtEntry entry in result.Entries)
                 {
@@ -116,48 +110,61 @@ namespace VC_FXT_Editor
                     fxtView.Rows.Add(entry.Key, entry.Value);
                 }
 
-                List<string> messages = new List<string>();
+                currentDiagnostics.AddRange(result.Diagnostics);
 
-                foreach (FxtDiagnostic diagnostic in result.Diagnostics)
-                {
-                    string status = "";
-
-                    if (diagnostic.Severity == FxtDiagnosticSeverity.Error)
-                        status = "Error";
-                    else if (diagnostic.Severity == FxtDiagnosticSeverity.Warning)
-                        status = "Warning";
-                    else
-                        status = "Unknown";
-
-
-                    messages.Add($"{status}: {diagnostic.Message} (Line {diagnostic.Line})");
-                }
-
-                diagnostics.AddRange(result.Diagnostics);
-
-                int warnings = result.Diagnostics.Count(
-    d => d.Severity == FxtDiagnosticSeverity.Warning);
-
-                int errors = result.Diagnostics.Count(
-                    d => d.Severity == FxtDiagnosticSeverity.Error);
-
-                int infos = result.Diagnostics.Count(
-                    d => d.Severity == FxtDiagnosticSeverity.Info);
-
-                diagnosticsStatusText.Text = $"{warnings} Warnings, {errors} Errors, {infos} Informations";
-                diagnosticsStatusText.Enabled = true;
+                UpdateDiagnosticsStatus();
 
                 Text = $"VC FXT Editor - {fileName}";
-                toolStripStatusLabel1.Text = $"'{fileName}' is loaded.";
+
+                SetStatus($"'{fileName}' is loaded.");
             }
         }
 
         private void diagnosticsStatusText_Click(object sender, EventArgs e)
         {
-            using(DiagnosticsForm viewer = new DiagnosticsForm(diagnostics))
+            using(DiagnosticsForm viewer = new DiagnosticsForm(currentDiagnostics))
             {
-                viewer.ShowDialog();
+                viewer.ShowDialog(this);
             }
+        }
+
+        private void ClearDiagnostics()
+        {
+            currentDiagnostics.Clear();
+            diagnosticsStatusText.Text = "";
+        }
+
+        private void ClearFxtView()
+        {
+            fxtView.Rows.Clear();
+        }
+
+        private void UpdateDiagnosticsStatus()
+        {
+            int warnings = currentDiagnostics.Count(
+                d => d.Severity == FxtDiagnosticSeverity.Warning);
+            int errors = currentDiagnostics.Count(
+                d => d.Severity == FxtDiagnosticSeverity.Error);
+            int infos = currentDiagnostics.Count(
+                d => d.Severity == FxtDiagnosticSeverity.Info);
+
+            diagnosticsStatusText.Text = $"{warnings} Warnings, {errors} Errors, {infos} Info";
+            diagnosticsStatusText.Enabled = currentDiagnostics.Count > 0;
+        }
+
+        private void SetStatus(string message)
+        {
+            fxtEditorStatus.Text = message;
+        }
+
+        private void newToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ClearDiagnostics();
+            ClearFxtView();
+
+            Text = "VC FXT Editor - Untitled";
+
+            SetStatus("New file created.");
         }
     }
 }
