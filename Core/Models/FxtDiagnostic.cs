@@ -1,4 +1,4 @@
-﻿namespace Core.Diagnostics
+﻿namespace Core.Models
 {
     public enum FxtDiagnosticSeverity
     {

@@ -11,10 +11,11 @@ namespace Core.Interpreter
     {
         public List<FxtTextSegment> Interpret(List<FxtToken> tokens)
         {
-            List<FxtTextSegment> segments = new List<FxtTextSegment>();
+            List<FxtTextSegment> segments = [];
 
             string currentColor = "default";
             bool isBold = false;
+            bool isFlashing = false;
             bool isColorLocked = tokens.Any(tkn =>
             tkn.Type == FxtTokenType.Color && tkn.Value == "l");
             bool isKeyPending = false;
@@ -33,7 +34,8 @@ namespace Core.Interpreter
                         {
                             Text = token.Value,
                             Color = isColorLocked ? "default" : currentColor,
-                            IsBold = isBold
+                            IsBold = isBold,
+                            IsFlashing = isFlashing
                         });
 
                         break;
@@ -51,9 +53,11 @@ namespace Core.Interpreter
                         {
                             segments.Add(new FxtTextSegment
                             {
+                                Type = FxtSegmentType.Control,
                                 Text = token.Value,
                                 Color = isColorLocked ? "default" : currentColor,
-                                IsBold = isBold
+                                IsBold = isBold,
+                                IsFlashing = isFlashing
                             });
 
                             isKeyPending = false;
@@ -61,16 +65,52 @@ namespace Core.Interpreter
 
                         break;
                     case FxtTokenType.Placeholder:
-                        segments.Add(new FxtTextSegment
+
+                        switch(token.Value)
                         {
-                            Text = token.RawValue,
-                            Color = isColorLocked ? "default" : currentColor,
-                            IsBold = isBold
-                        });
+                            case "1":
+                                segments.Add(new FxtTextSegment
+                                {
+                                    Type = FxtSegmentType.NumberPlaceholder,
+                                    Text = token.RawValue,
+                                    Color = isColorLocked ? "default" : currentColor,
+                                    IsBold = isBold,
+                                    IsFlashing = isFlashing
+                                });
+                                break;
+                            case "a":
+                                segments.Add(new FxtTextSegment
+                                {
+                                    Type = FxtSegmentType.StringPlaceholder,
+                                    Text = token.RawValue,
+                                    Color = isColorLocked ? "default" : currentColor,
+                                    IsBold = isBold,
+                                    IsFlashing = isFlashing
+                                });
+                                break;
+                        }
 
                         break;
                     case FxtTokenType.Formatting:
-                        isBold = !isBold;
+                        switch (token.Value)
+                        {
+                            case "B":
+                                isBold = !isBold;
+                                break;
+                            case "f":
+                                isFlashing = !isFlashing;
+                                break;
+                            case "n":
+                                segments.Add(new FxtTextSegment
+                                {
+                                    Type = FxtSegmentType.LineBreak,
+                                    Text = "~n~",
+                                    Color = isColorLocked ? "default" : currentColor,
+                                    IsBold = isBold,
+                                    IsFlashing = isFlashing
+                                });
+                                break;
+                        }
 
                         break;
                     case FxtTokenType.Malformed:
@@ -79,7 +119,8 @@ namespace Core.Interpreter
                         {
                             Text = token.RawValue,
                             Color = "default",
-                            IsBold = false
+                            IsBold = false,
+                            IsFlashing = false
                         });
 
                         break;

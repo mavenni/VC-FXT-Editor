@@ -235,7 +235,7 @@
 </value>
   </data>
   <data name="label5.Text" xml:space="preserve">
-    <value>VC FXT Editor is a small IDE-style tool designed to make working with FXT text files easier. It provides syntax analysis, diagnostics, token inspection and text preview features to help modders create and manage their FXT files.</value>
+    <value>VC FXT Editor is a small IDE-style tool designed to make working with FXT text files easier. It provides syntax analysis, diagnostics and text preview features to help modders create and manage their FXT files.</value>
   </data>
   <data name="pictureBox2.Image" type="System.Drawing.Bitmap, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
@@ -505,6 +505,9 @@
         3tYps79dAAAAAElFTkSuQmCC
 </value>
   </data>
+  <metadata name="ttAbout.TrayLocation" type="System.Drawing.Point, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a">
+    <value>17, 17</value>
+  </metadata>
   <data name="$this.Icon" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
     <value>
         AAABAAgAEBAAAAEAIABoBAAAhgAAABgYAAABACAAiAkAAO4EAAAgIAAAAQAgAKgQAAB2DgAAMDAAAAEA

@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using Core.Diagnostics;
+using Core.Models;
 
 namespace Editor
 {
@@ -19,7 +19,7 @@ namespace Editor
 
             lvwDiagnostics.Columns.Add("Severity", 150);
             lvwDiagnostics.Columns.Add("Line", 150);
-            lvwDiagnostics.Columns.Add("Message", 300);
+            lvwDiagnostics.Columns.Add("Message", -2);
 
             foreach(FxtDiagnostic diagnostic in diagnostics)
             {

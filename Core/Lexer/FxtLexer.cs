@@ -39,6 +39,8 @@ namespace Core.Lexer
                             tokenType = FxtTokenType.Key;
                         else if (tokenValue == "1")
                             tokenType = FxtTokenType.Placeholder;
+                        else if (tokenValue == "a")
+                            tokenType = FxtTokenType.Placeholder;
                         else if (FxtTokenDefinitions.ColorCodes.Contains(tokenValue))
                             tokenType = FxtTokenType.Color;
                         else if (FxtTokenDefinitions.FormattingCodes.Contains(tokenValue))

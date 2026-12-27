@@ -1,15 +1,22 @@
-﻿using Core.Lexer;
+﻿using Core;
+using Core.Analyzer;
 using Core.Interpreter;
+using Core.Lexer;
+using Core.Models;
+using Core.Reader;
+
+FxtProcessor processor = new();
+
+string input = "~n~ deneme";
 
 FxtLexer lexer = new();
-FxtInterpreter interpreter = new();
+var tokens = lexer.Tokenize(input);
 
-string input = "Press ~k~ to fire.";
+FxtInterpreter fxtInterpreter = new();
 
-List<FxtToken> tokens = lexer.Tokenize(input);
-List<FxtTextSegment> segments = interpreter.Interpret(tokens);
+var list = fxtInterpreter.Interpret(tokens);
 
-foreach (FxtTextSegment segment in segments)
+foreach(var token in tokens)
 {
-    Console.WriteLine($"Text: [{segment.Text}] | Color: {segment.Color} | IsBold: {segment.IsBold}");
+    Console.WriteLine($"Type: {token.Type}, Value: {token.Value}, RawValue: {token.RawValue}, Position: {token.Position}");
 }

@@ -35,6 +35,8 @@
             tsmiOpen = new ToolStripMenuItem();
             tsmiSave = new ToolStripMenuItem();
             tsmiExit = new ToolStripMenuItem();
+            tsmView = new ToolStripMenuItem();
+            tsmiShowComments = new ToolStripMenuItem();
             tsmHelp = new ToolStripMenuItem();
             tsmiAbout = new ToolStripMenuItem();
             dgvFxt = new DataGridView();
@@ -52,7 +54,7 @@
             // msMain
             // 
             msMain.ImageScalingSize = new Size(20, 20);
-            msMain.Items.AddRange(new ToolStripItem[] { tsmFile, tsmHelp });
+            msMain.Items.AddRange(new ToolStripItem[] { tsmFile, tsmView, tsmHelp });
             msMain.Location = new Point(0, 0);
             msMain.Name = "msMain";
             msMain.Size = new Size(800, 28);
@@ -71,26 +73,45 @@
             tsmiNew.Name = "tsmiNew";
             tsmiNew.Size = new Size(128, 26);
             tsmiNew.Text = "New";
-            tsmiNew.Click += newToolStripMenuItem_Click;
+            tsmiNew.Click += tsmiNew_Click;
             // 
             // tsmiOpen
             // 
             tsmiOpen.Name = "tsmiOpen";
             tsmiOpen.Size = new Size(128, 26);
             tsmiOpen.Text = "Open";
-            tsmiOpen.Click += openToolStripMenuItem_Click;
+            tsmiOpen.Click += tsmiOpen_Click;
             // 
             // tsmiSave
             // 
             tsmiSave.Name = "tsmiSave";
             tsmiSave.Size = new Size(128, 26);
             tsmiSave.Text = "Save";
+            tsmiSave.Click += tsmiSave_Click;
             // 
             // tsmiExit
             // 
             tsmiExit.Name = "tsmiExit";
             tsmiExit.Size = new Size(128, 26);
             tsmiExit.Text = "Exit";
+            tsmiExit.Click += tsmiExit_Click;
+            // 
+            // tsmView
+            // 
+            tsmView.DropDownItems.AddRange(new ToolStripItem[] { tsmiShowComments });
+            tsmView.Name = "tsmView";
+            tsmView.Size = new Size(55, 24);
+            tsmView.Text = "View";
+            // 
+            // tsmiShowComments
+            // 
+            tsmiShowComments.Checked = true;
+            tsmiShowComments.CheckOnClick = true;
+            tsmiShowComments.CheckState = CheckState.Checked;
+            tsmiShowComments.Name = "tsmiShowComments";
+            tsmiShowComments.Size = new Size(201, 26);
+            tsmiShowComments.Text = "Show comments";
+            tsmiShowComments.Click += tsmiShowComments_Click;
             // 
             // tsmHelp
             // 
@@ -108,7 +129,6 @@
             // 
             // dgvFxt
             // 
-            dgvFxt.AllowUserToOrderColumns = true;
             dgvFxt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             dgvFxt.Dock = DockStyle.Fill;
             dgvFxt.Location = new Point(0, 28);
@@ -119,6 +139,9 @@
             dgvFxt.CellDoubleClick += dgvFxt_CellDoubleClick;
             dgvFxt.CellEndEdit += dgvFxt_CellEndEdit;
             dgvFxt.CellValidating += dgvFxt_CellValidating;
+            dgvFxt.CellValueChanged += dgvFxt_CellValueChanged;
+            dgvFxt.EditingControlShowing += dgvFxt_EditingControlShowing;
+            dgvFxt.UserDeletingRow += dgvFxt_UserDeletingRow;
             // 
             // ssMain
             // 
@@ -170,7 +193,9 @@
             Icon = (Icon)resources.GetObject("$this.Icon");
             MainMenuStrip = msMain;
             Name = "MainForm";
+            StartPosition = FormStartPosition.CenterScreen;
             Text = "VC FXT Editor";
+            FormClosing += MainForm_FormClosing;
             Load += MainForm_Load;
             msMain.ResumeLayout(false);
             msMain.PerformLayout();
@@ -198,5 +223,7 @@
         private SaveFileDialog sfdFxt;
         private ToolStripMenuItem tsmHelp;
         private ToolStripMenuItem tsmiAbout;
+        private ToolStripMenuItem tsmView;
+        private ToolStripMenuItem tsmiShowComments;
     }
 }

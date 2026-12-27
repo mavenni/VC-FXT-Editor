@@ -1,10 +1,9 @@
-﻿using Core.Diagnostics;
-
-namespace Core.Models
+﻿namespace Core.Models
 {
     public class FxtReadResult
     {
-        public List<FxtEntry> Entries { get; set; } = new List<FxtEntry>();
-        public List<FxtDiagnostic> Diagnostics { get; set; } = new List<FxtDiagnostic>();
+        public List<FxtLine> Lines { get; set; } = [];
+        public IEnumerable<FxtEntry> Entries => Lines.OfType<FxtEntry>();
+        public List<FxtDiagnostic> Diagnostics { get; set; } = [];
     }
 }

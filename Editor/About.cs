@@ -16,6 +16,8 @@ namespace Editor
         public About()
         {
             InitializeComponent();
+            
+            ttAbout.SetToolTip(lnkLblGithub, "View repository on GitHub — leave a star if you like it!");
         }
 
         private void linkLabel1_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)

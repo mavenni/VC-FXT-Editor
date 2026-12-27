@@ -1,5 +1,4 @@
 ﻿using Core.Models;
-using Core.Diagnostics;
 
 namespace Core.Reader
 {
@@ -23,15 +22,17 @@ namespace Core.Reader
 
                 string row = raw.Trim();
 
-                if(string.IsNullOrEmpty(row))
-                {
-                    continue;
-                }
-
-                if (row.StartsWith(";") ||
-                    row.StartsWith("#") ||
+                if (string.IsNullOrWhiteSpace(raw) ||
+                    row.StartsWith(';') ||
+                    row.StartsWith('#') ||
                     row.StartsWith("//"))
                 {
+                    result.Lines.Add(new FxtTriviaLine
+                    {
+                        Line = lineNum,
+                        Content = raw
+                    });
+
                     continue;
                 }
 
@@ -93,10 +94,11 @@ namespace Core.Reader
                     });
                 }
 
-                result.Entries.Add(new FxtEntry
+                result.Lines.Add(new FxtEntry
                 {
                     Key = key,
-                    Value = value
+                    Value = value,
+                    Line = lineNum
                 });
             }
 

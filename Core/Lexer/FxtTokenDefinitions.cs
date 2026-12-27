@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using Core.Models;
+using System.Drawing;
 
 namespace Core.Lexer
 {
@@ -16,7 +13,7 @@ namespace Core.Lexer
 
         public static readonly string[] FormattingCodes =
         {
-            "B"
+            "B", "f", "n"
         };
 
         public static readonly string[] ControlCodes =
@@ -37,7 +34,15 @@ namespace Core.Lexer
             "PED_LOCK_TARGET",
             "PED_DUCK",
             "PED_LOOKBEHIND",
-            "VEHICLE_FIREWEAPON",
+            "PED_ANSWER_PHONE",
+            "PED_1RST_PERSON_LOOK_LEFT",
+            "PED_1RST_PERSON_LOOK_RIGHT",
+            "PED_1RST_PERSON_LOOK_UP",
+            "PED_1RST_PERSON_LOOK_DOWN",
+            "PED_CYCLE_TARGET_LEFT", // [
+            "PED_CYCLE_TARGET_RIGHT", // ]
+            "PED_CENTER_CAMERA_BEHIND_PLAYER", // # (küçük diaz işareti)
+            "VEHICLE_FIREWEAPON", // Şartlı yüklendiği için her versiyonda çalışmayabilir.
             "VEHICLE_ACCELERATE",
             "VEHICLE_BRAKE",
             "VEHICLE_CHANGE_RADIO_STATION",
@@ -52,20 +57,21 @@ namespace Core.Lexer
             "VEHICLE_TURRETDOWN",
             "VEHICLE_LOOKBEHIND"
         };
+
+        public static readonly List<FxtColor> Colors =
+        [
+            new() { Name = "Blue", Code = "b", Rgba = Color.FromArgb(27, 89, 130) },
+            new() { Name = "Green", Code = "t", Rgba = Color.FromArgb(86, 212, 146) },
+            new() { Name = "Grey", Code = "w", Rgba = Color.FromArgb(175, 175, 175) },
+            new() { Name = "Pink", Code = "o", Rgba = Color.FromArgb(229, 125, 126) },
+            new() { Name = "Hot Pink (~r~)", Code = "r", Rgba = Color.FromArgb(255, 150, 225) },
+            new() { Name = "Hot Pink (~g~)", Code = "g", Rgba = Color.FromArgb(255, 150, 225) },
+            new() { Name = "Purple", Code = "p", Rgba = Color.FromArgb(168, 110, 252) },
+            new() { Name = "Plum Pink", Code = "q", Rgba = Color.FromArgb(199, 144, 203) },
+            new() { Name = "Light Blue", Code = "x", Rgba = Color.FromArgb(132, 146, 197) },
+            new() { Name = "Yellow", Code = "y", Rgba = Color.FromArgb(255, 227, 79) },
+            new() { Name = "White", Code = "h", Rgba = Color.FromArgb(225, 225, 225) },
+            new() { Name = "Color Lock", Code = "l", Rgba = Color.Black }
+        ];
     }
 }
-
-/*
-~b~Bu bir mavi yazidir.
-~g~Bu bir pembe (1) yazidir.
-~h~Bu bir beyaz yazidir.
-~o~Bu bir pembe (2) yazidir.
-~p~Bu bir mor yazidir.
-~q~Bu bir koyu pembe yazidir.
-~r~Bu bir pembe (3) yazidir.
-~t~Bu bir yesil yazidir.
-~w~Bu bir gri yazidir.
-~x~Bu bir acik mavi yazidir.
-~y~Bu bir sari yazidir.
-~l~Bu bir varsayilan rengi zorlayici yazidir.
-*/
