@@ -6,9 +6,11 @@ namespace Editor
 {
     public partial class MainForm : Form
     {
-        private List<FxtDiagnostic> currentDiagnostics = new();
+        private List<FxtDiagnostic> currentDiagnostics = [];
+        private readonly FxtProcessor processor = new();
         private bool IsModified { get; set; } = false;
         private string? currentFilePath;
+        private string currentName = "Untitled";
         public MainForm()
         {
             InitializeComponent();
@@ -36,17 +38,52 @@ namespace Editor
             UpdateDiagnosticsStatus();
         }
 
+        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!IsModified) return;
+
+            var result = MessageBox.Show(
+                "You have unsaved changes. Do you want to save before exiting?",
+                "Unsaved Changes",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Warning);
+
+            if (result == DialogResult.Cancel)
+            {
+                e.Cancel = true;
+            }
+        }
+
         private void tsmiNew_Click(object sender, EventArgs e)
         {
-            ClearDiagnostics();
+            if (IsModified)
+            {
+                var result = MessageBox.Show(
+                "You have unsaved changes. Do you want to save before creating a new file?",
+                "Unsaved Changes",
+                MessageBoxButtons.YesNoCancel,
+                MessageBoxIcon.Warning);
+
+                if (result == DialogResult.Cancel)
+                {
+                    return;
+                }
+
+                if (result == DialogResult.OK && !Save())
+                {
+                    return;
+                }
+            }
+
             ClearFxts();
-
-            Text = "Untitled - VC FXT Editor";
-
-            SetStatus("New file created.");
 
             IsModified = false;
             currentFilePath = null;
+            currentName = "Untitled";
+
+            SetTitle(currentName);
+            SetStatus("New file created.");
+            RefreshDiagnostics();
         }
 
         private void tsmiOpen_Click(object sender, EventArgs e)
@@ -57,11 +94,9 @@ namespace Editor
                 string fxtFileName = ofdFxt.SafeFileName;
                 string fxtText = File.ReadAllText(fxtFilePath, Encoding.Latin1);
 
-                FxtProcessor fxtProcessor = new();
-                FxtReadResult fxtResult = fxtProcessor.Process(fxtText);
+                FxtReadResult fxtResult = processor.Process(fxtText);
 
                 ClearFxts();
-                ClearDiagnostics();
 
                 foreach (FxtLine line in fxtResult.Lines)
                 {
@@ -82,32 +117,19 @@ namespace Editor
 
                 IsModified = false;
 
-                currentDiagnostics.AddRange(fxtResult.Diagnostics);
 
-                UpdateDiagnosticsStatus();
-
-                Text = $"{fxtFileName} - VC FXT Editor";
-
+                SetTitle(fxtFileName);
                 SetStatus($"'{fxtFileName}' is loaded.");
 
                 currentFilePath = fxtFilePath;
+                RefreshDiagnostics();
             }
         }
 
-        private void tsmiSave_Click(object sender, EventArgs e)
-        {
-            Save();
-        }
+        private void tsmiSave_Click(object sender, EventArgs e) => Save();
+        private void tsmiExit_Click(object sender, EventArgs e) => Close();
 
-        private void tsmiExit_Click(object sender, EventArgs e)
-        {
-            Close();
-        }
-
-        private void tsmiShowComments_Click(object sender, EventArgs e)
-        {
-            ApplyCommentsFilter();
-        }
+        private void tsmiShowComments_Click(object sender, EventArgs e) => ApplyCommentsFilter();
 
         private void tsmiAbout_Click(object sender, EventArgs e)
         {
@@ -124,6 +146,9 @@ namespace Editor
                 diagnostcis.ShowDialog(this);
             }
         }
+
+        private void tsmiInsertAbove_Click(object sender, EventArgs e) => InsertRow(0);
+        private void tsmiInsertBelow_Click(object sender, EventArgs e) => InsertRow(1);
 
         private void dgvFxt_CellValidating(object sender, DataGridViewCellValidatingEventArgs e)
         {
@@ -173,6 +198,7 @@ namespace Editor
                         IsModified = true;
 
                         SetStatus($"'{fxtKey}' updated.");
+                        SetTitle(currentName);
                     }
                 }
             }
@@ -198,16 +224,41 @@ namespace Editor
         private void dgvFxt_CellValueChanged(object sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0) IsModified = true;
+
+            RefreshDiagnostics();
         }
 
-        private void dgvFxt_UserDeletingRow(object sender, DataGridViewRowCancelEventArgs e)
+        private void dgvFxt_UserDeletedRow(object sender, DataGridViewRowEventArgs e)
         {
             IsModified = true;
+
+            RefreshDiagnostics();
+        }
+
+        private void tmrStatus_Tick(object sender, EventArgs e)
+        {
+            tmrStatus.Stop();
+
+            lblEditorStatus.Text = "Ready";
         }
 
         private void SetStatus(string status)
         {
             lblEditorStatus.Text = status;
+
+            tmrStatus.Stop();
+            if (status != "Ready") tmrStatus.Start();
+        }
+
+        private void SetTitle(string name)
+        {
+            currentName = name;
+            Text = $"{name}{(IsModified ? "*" : "")} - VC FXT Editor";
+        }
+        private void RefreshDiagnostics()
+        {
+            currentDiagnostics = processor.Process(BuildContent()).Diagnostics;
+            UpdateDiagnosticsStatus();
         }
 
         private void UpdateDiagnosticsStatus()
@@ -219,17 +270,7 @@ namespace Editor
             lblDiagnosticsStatus.Text = $"{warnings} Warnings, {errors} Errors, {info} Info";
         }
 
-        private void ClearFxts()
-        {
-            dgvFxt.Rows.Clear();
-        }
-
-        private void ClearDiagnostics()
-        {
-            currentDiagnostics.Clear();
-
-            lblDiagnosticsStatus.Text = $"0 Warnings, 0 Errors, 0 Info";
-        }
+        private void ClearFxts() => dgvFxt.Rows.Clear();
 
         private void ApplyCommentsFilter()
         {
@@ -242,57 +283,91 @@ namespace Editor
             }
         }
 
+        private void InsertRow(int offset)
+        {
+            if (dgvFxt.CurrentRow is not { } current) return;
+
+            int index = current.IsNewRow ? current.Index : current.Index + offset;
+
+            dgvFxt.Rows.Insert(index, "", "");
+            dgvFxt.CurrentCell = dgvFxt.Rows[index].Cells["FxtKey"];
+            IsModified = true;
+            RefreshDiagnostics();
+            dgvFxt.BeginEdit(true);
+        }
+
+        private string BuildContent()
+        {
+            var lines = dgvFxt.Rows.Cast<DataGridViewRow>()
+                .Where(r => !r.IsNewRow)
+                .Where(r => r.Tag is FxtTriviaLine || !string.IsNullOrWhiteSpace(r.Cells["FxtKey"].Value?.ToString()))
+                .Select(r => r.Tag is FxtTriviaLine t
+                    ? t.Content
+                    : $"{r.Cells["FxtKey"].Value} {r.Cells["FxtValue"].Value}".TrimEnd());
+
+            return string.Join("\r\n", lines);
+        }
+
         private bool Save()
         {
             if (!dgvFxt.EndEdit()) return false;
 
             string? path = currentFilePath;
 
-            if(path == null)
+            if (!IsModified && path != null)
+            {
+                SetStatus("No changes to save.");
+                return true;
+            }
+
+            if (path == null)
             {
                 if (sfdFxt.ShowDialog() != DialogResult.OK) return false;
                 path = sfdFxt.FileName;
             }
 
-            var lines = dgvFxt.Rows.Cast<DataGridViewRow>()
-        .Where(r => !r.IsNewRow)
-        .Where(r => r.Tag is FxtTriviaLine || !string.IsNullOrWhiteSpace(r.Cells["FxtKey"].Value?.ToString()))
-        .Select(r => r.Tag is FxtTriviaLine t
-            ? t.Content
-            : $"{r.Cells["FxtKey"].Value} {r.Cells["FxtValue"].Value}".TrimEnd());
+            string temp = path + ".tmp";
 
             try
             {
-                string temp = path + ".tmp";
-                File.WriteAllText(temp, string.Join("\r\n", lines), Encoding.Latin1);
+                File.WriteAllText(temp, BuildContent(), Encoding.Latin1);
                 File.Move(temp, path, true);
-            } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 MessageBox.Show(ex.Message, "Save failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+
                 return false;
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(temp))
+                    {
+                        File.Delete(temp);
+                    }
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    // // Ignore cleanup failures.
+                }
             }
 
             currentFilePath = path;
+            currentName = Path.GetFileName(currentFilePath);
             IsModified = false;
-            Text = $"{Path.GetFileName(path)} - VC FXT Editor";
+            SetTitle(currentName);
             SetStatus("Saved.");
             return true;
         }
 
-        private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
+        private void dgvFxt_CellMouseDown(object sender, DataGridViewCellMouseEventArgs e)
         {
-            if (!IsModified) return;
+            if (e.Button != MouseButtons.Right || e.RowIndex < 0) return;
+            if (!dgvFxt.EndEdit()) return;
 
-            var result = MessageBox.Show(
-                "You have unsaved changes. Do you want to save before exiting?",
-                "Unsaved Changes",
-                MessageBoxButtons.YesNoCancel,
-                MessageBoxIcon.Warning);
-
-            if(result == DialogResult.Cancel)
-            {
-                e.Cancel = true;
-            }
+            dgvFxt.CurrentCell = dgvFxt.Rows[e.RowIndex].Cells["FxtKey"];
         }
     }
 }

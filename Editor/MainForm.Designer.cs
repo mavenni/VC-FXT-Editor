@@ -28,6 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
             msMain = new MenuStrip();
             tsmFile = new ToolStripMenuItem();
@@ -40,14 +41,19 @@
             tsmHelp = new ToolStripMenuItem();
             tsmiAbout = new ToolStripMenuItem();
             dgvFxt = new DataGridView();
+            cmsFxt = new ContextMenuStrip(components);
+            tsmiInsertAbove = new ToolStripMenuItem();
+            tsmiInsertBelow = new ToolStripMenuItem();
             ssMain = new StatusStrip();
             lblEditorStatus = new ToolStripStatusLabel();
             lblEditorSeparator = new ToolStripStatusLabel();
             lblDiagnosticsStatus = new ToolStripStatusLabel();
             ofdFxt = new OpenFileDialog();
             sfdFxt = new SaveFileDialog();
+            tmrStatus = new System.Windows.Forms.Timer(components);
             msMain.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvFxt).BeginInit();
+            cmsFxt.SuspendLayout();
             ssMain.SuspendLayout();
             SuspendLayout();
             // 
@@ -130,6 +136,7 @@
             // dgvFxt
             // 
             dgvFxt.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            dgvFxt.ContextMenuStrip = cmsFxt;
             dgvFxt.Dock = DockStyle.Fill;
             dgvFxt.Location = new Point(0, 28);
             dgvFxt.Name = "dgvFxt";
@@ -138,10 +145,32 @@
             dgvFxt.TabIndex = 1;
             dgvFxt.CellDoubleClick += dgvFxt_CellDoubleClick;
             dgvFxt.CellEndEdit += dgvFxt_CellEndEdit;
+            dgvFxt.CellMouseDown += dgvFxt_CellMouseDown;
             dgvFxt.CellValidating += dgvFxt_CellValidating;
             dgvFxt.CellValueChanged += dgvFxt_CellValueChanged;
             dgvFxt.EditingControlShowing += dgvFxt_EditingControlShowing;
-            dgvFxt.UserDeletingRow += dgvFxt_UserDeletingRow;
+            dgvFxt.UserDeletedRow += dgvFxt_UserDeletedRow;
+            // 
+            // cmsFxt
+            // 
+            cmsFxt.ImageScalingSize = new Size(20, 20);
+            cmsFxt.Items.AddRange(new ToolStripItem[] { tsmiInsertAbove, tsmiInsertBelow });
+            cmsFxt.Name = "contextMenuStrip1";
+            cmsFxt.Size = new Size(189, 52);
+            // 
+            // tsmiInsertAbove
+            // 
+            tsmiInsertAbove.Name = "tsmiInsertAbove";
+            tsmiInsertAbove.Size = new Size(188, 24);
+            tsmiInsertAbove.Text = "Insert row above";
+            tsmiInsertAbove.Click += tsmiInsertAbove_Click;
+            // 
+            // tsmiInsertBelow
+            // 
+            tsmiInsertBelow.Name = "tsmiInsertBelow";
+            tsmiInsertBelow.Size = new Size(188, 24);
+            tsmiInsertBelow.Text = "Insert row below";
+            tsmiInsertBelow.Click += tsmiInsertBelow_Click;
             // 
             // ssMain
             // 
@@ -182,6 +211,11 @@
             sfdFxt.DefaultExt = "fxt";
             sfdFxt.Filter = "Fake Text files|*.fxt";
             // 
+            // tmrStatus
+            // 
+            tmrStatus.Interval = 3000;
+            tmrStatus.Tick += tmrStatus_Tick;
+            // 
             // MainForm
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
@@ -200,6 +234,7 @@
             msMain.ResumeLayout(false);
             msMain.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)dgvFxt).EndInit();
+            cmsFxt.ResumeLayout(false);
             ssMain.ResumeLayout(false);
             ssMain.PerformLayout();
             ResumeLayout(false);
@@ -225,5 +260,9 @@
         private ToolStripMenuItem tsmiAbout;
         private ToolStripMenuItem tsmView;
         private ToolStripMenuItem tsmiShowComments;
+        private System.Windows.Forms.Timer tmrStatus;
+        private ContextMenuStrip cmsFxt;
+        private ToolStripMenuItem tsmiInsertAbove;
+        private ToolStripMenuItem tsmiInsertBelow;
     }
 }

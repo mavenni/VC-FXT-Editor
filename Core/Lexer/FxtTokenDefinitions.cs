@@ -62,7 +62,7 @@ namespace Core.Lexer
         [
             new() { Name = "Blue", Code = "b", Rgba = Color.FromArgb(27, 89, 130) },
             new() { Name = "Green", Code = "t", Rgba = Color.FromArgb(86, 212, 146) },
-            new() { Name = "Grey", Code = "w", Rgba = Color.FromArgb(175, 175, 175) },
+            new() { Name = "Gray", Code = "w", Rgba = Color.FromArgb(175, 175, 175) },
             new() { Name = "Pink", Code = "o", Rgba = Color.FromArgb(229, 125, 126) },
             new() { Name = "Hot Pink (~r~)", Code = "r", Rgba = Color.FromArgb(255, 150, 225) },
             new() { Name = "Hot Pink (~g~)", Code = "g", Rgba = Color.FromArgb(255, 150, 225) },

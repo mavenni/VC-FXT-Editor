@@ -28,11 +28,8 @@ namespace Editor
             this._fxtValue = fxtValue;
             this.txtFxtValue.Text = fxtValue;
 
-            this.cbControlsList.Items.Insert(0,"Select a control code...");
             this.cbControlsList.DataSource = FxtTokenDefinitions.ControlCodes;
             this.cbColorsList.DataSource = FxtTokenDefinitions.Colors;
-            this.cbControlsList.IntegralHeight = false;
-            this.cbControlsList.DropDownHeight = cbControlsList.ItemHeight * 5;
             this.cbColorsList.SelectedIndex = -1;
             this.cbControlsList.SelectedIndex = -1;
         }

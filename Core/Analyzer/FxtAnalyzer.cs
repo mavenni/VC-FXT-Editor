@@ -8,13 +8,16 @@ namespace Core.Analyzer
         public List<FxtDiagnostic> Analyze(List<FxtToken> tokens)
         {
             List<FxtDiagnostic> diagnostics = new();
-            int formattingCount = 0;
+            int boldCount = 0;
+            int flashCount = 0;
             bool hasColorLock = tokens.Any(t =>
     t.Type == FxtTokenType.Color && t.Value == "l");
 
             bool hasOtherColors = tokens.Any(t =>
                 t.Type == FxtTokenType.Color && t.Value != "l");
 
+            FxtToken? numberPlaceholder = tokens.FirstOrDefault(t => t.Type == FxtTokenType.Placeholder && t.Value == "1");
+            FxtToken? stringPlaceholder = tokens.FirstOrDefault(t => t.Type == FxtTokenType.Placeholder && t.Value == "a");
 
 
             for (int i = 0; i < tokens.Count; i++)
@@ -54,17 +57,38 @@ namespace Core.Analyzer
                 }
                 else if (token.Type == FxtTokenType.Formatting)
                 {
-                    formattingCount++;
+                    if (token.Value == "B") boldCount++;
+                    else if (token.Value == "f") flashCount++;
                 }
             }
 
-            if (formattingCount % 2 != 0)
+            if (boldCount % 2 != 0)
             {
                 diagnostics.Add(new FxtDiagnostic
                 {
                     Severity = FxtDiagnosticSeverity.Warning,
-                    Message = "Unmatched formatting token.",
-                    Position = tokens.Last(t => t.Type == FxtTokenType.Formatting).Position
+                    Message = "~B~ is not closed. Text after it stays bold.",
+                    Position = tokens.Last(t => t.Type == FxtTokenType.Formatting && t.Value == "B").Position
+                });
+            }
+
+            if (flashCount % 2 != 0)
+            {
+                diagnostics.Add(new FxtDiagnostic
+                {
+                    Severity = FxtDiagnosticSeverity.Warning,
+                    Message = "~f~ is not closed. All following lines may keep flashing.",
+                    Position = tokens.Last(t => t.Type == FxtTokenType.Formatting && t.Value == "f").Position
+                });
+            }
+
+            if(tokens.Count > 1 && tokens.Any(t => t.Type == FxtTokenType.Formatting && t.Value == "n"))
+            {
+                diagnostics.Add(new FxtDiagnostic
+                {
+                    Severity = FxtDiagnosticSeverity.Warning,
+                    Message = "~n~ only breaks lines in the Japanese version.",
+                    Position = tokens.First(t => t.Type == FxtTokenType.Formatting && t.Value == "n").Position
                 });
             }
 
@@ -76,6 +100,16 @@ namespace Core.Analyzer
                     Message = "Color codes are ignored because ~l~ disables color formatting.",
                     Position = tokens.First(t =>
                         t.Type == FxtTokenType.Color && t.Value != "l").Position
+                });
+            }
+
+            if(numberPlaceholder != null && stringPlaceholder != null)
+            {
+                diagnostics.Add(new FxtDiagnostic
+                {
+                    Severity = FxtDiagnosticSeverity.Warning,
+                    Message = "~1~ and ~a~ cannot be filled by the same opcode.",
+                    Position = Math.Max(numberPlaceholder.Position, stringPlaceholder.Position)
                 });
             }
 
