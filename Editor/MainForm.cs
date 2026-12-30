@@ -51,6 +51,12 @@ namespace Editor
             if (result == DialogResult.Cancel)
             {
                 e.Cancel = true;
+                return;
+            }
+
+            if (result == DialogResult.Yes && !Save())
+            {
+                e.Cancel = true;
             }
         }
 
